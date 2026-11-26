@@ -25,7 +25,7 @@ def run_simulation():
     Моделирование замкнутой системы с рецессионным горизонтом предсказания T_HORIZON.
     """
     x = X0.copy()
-    x_history = [x0.copy() for x0 in [X0]]
+    x_history = [X0.copy()]
     u_history = []
 
     print(
@@ -56,7 +56,6 @@ def _plot_terminal_set_ellipse(ax, P_mat, alpha_val):
     eigvals, eigvecs = np.linalg.eigh(P_mat)
     if np.all(eigvals > 0) and alpha_val > 0:
         theta = np.linspace(0.0, 2.0 * np.pi, 300)
-        # Точки на окружности радиуса 1, масштабированные по полуосям sqrt(alpha / eigval)
         circle = np.vstack((
             np.sqrt(alpha_val / eigvals[0]) * np.cos(theta),
             np.sqrt(alpha_val / eigvals[1]) * np.sin(theta),
@@ -76,7 +75,7 @@ def plot_results(x_history, u_history):
     """
     Рисует фазовую траекторию на плоскости (x_1, x_2) и компоненты управления u(t).
     """
-    fig, (ax_phase, ax_u) = plt.subplots(1, 2, figsize=(12, 5))
+    fig, (ax_phase, ax_u) = plt.subplots(1, 2, figsize=(13, 6))
 
     # 1. Фазовая траектория на плоскости (x_1, x_2)
     ax_phase.plot(
@@ -107,12 +106,21 @@ def plot_results(x_history, u_history):
     )
     _plot_terminal_set_ellipse(ax_phase, P, ALPHA)
 
+    ax_phase.axhline(0.0, color="gray", linewidth=0.8, alpha=0.5)
+    ax_phase.axvline(0.0, color="gray", linewidth=0.8, alpha=0.5)
     ax_phase.grid(True)
     ax_phase.set_xlabel(r"$x_1$")
     ax_phase.set_ylabel(r"$x_2$")
     ax_phase.set_title(f"Фазовый портрет (горизонт $T = {T_HORIZON}$)")
-    ax_phase.axis("equal")
-    ax_phase.legend(loc="best")
+    ax_phase.set_aspect("equal", adjustable="box")
+
+    # Легенда строго под левым графиком
+    ax_phase.legend(
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.16),
+        ncol=2,
+        frameon=True,
+    )
 
     # 2. Управляющее воздействие u(t)
     time_u = np.arange(len(u_history)) * DELTA
@@ -128,7 +136,7 @@ def plot_results(x_history, u_history):
     ax_u.set_title("Управляющее воздействие")
     ax_u.legend(loc="best")
 
-    plt.tight_layout()
+    fig.subplots_adjust(left=0.07, right=0.97, top=0.90, bottom=0.25, wspace=0.25)
     plt.show()
 
 
